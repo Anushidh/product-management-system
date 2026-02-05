@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+  </head>
+  <body>
+    <div class="auth-container">
+      <div class="auth-card">
+        <h1>Register</h1>
+        <form action="/register" method="POST">
+          <div class="form-group">
+            <label for="username">Username</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              class="form-control"
+              required
+              autofocus
+              placeholder="Enter your username"
+            />
+            <small class="error-text" id="usernameError"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="form-control"
+              required
+              placeholder="Enter your email"
+            />
+            <small class="error-text" id="emailError"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="form-control"
+              required
+              placeholder="Enter your password (min 6 characters)"
+            />
+            <small class="error-text" id="passwordError"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input
+              type="password"
+              id="confirmPassword"
+              name="confirmPassword"
+              class="form-control"
+              required
+              placeholder="Confirm your password"
+            />
+            <small class="error-text" id="confirmPasswordError"></small>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">
+            Register
+          </button>
+        </form>
+
+        <div class="auth-links">
+          Already have an account? <a href="/login">Login here</a>
+        </div>
+      </div>
+    </div>
+    <script>
+      const usernameInput = document.getElementById("username");
+      const emailInput = document.getElementById("email");
+      const passwordInput = document.getElementById("password");
+      const confirmPasswordInput = document.getElementById("confirmPassword");
+
+      const usernameError = document.getElementById("usernameError");
+      const emailError = document.getElementById("emailError");
+      const passwordError = document.getElementById("passwordError");
+      const confirmPasswordError = document.getElementById("confirmPasswordError"
+      );
+
+      function validateUsername() {
+        const value = usernameInput.value.trim();
+
+        if (value.length === 0) {
+          usernameError.textContent = "Username is required";
+          usernameError.style.display = "block";
+          return false;
+        }
+
+        if (value.length < 3) {
+          usernameError.textContent = "Minimum 3 characters required";
+          usernameError.style.display = "block";
+          return false;
+        }
+
+        usernameError.style.display = "none";
+        return true;
+      }
+
+      function validateEmail() {
+        const value = emailInput.value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (value.length === 0) {
+          emailError.textContent = "Email is required";
+          emailError.style.display = "block";
+          return false;
+        }
+
+        if (!emailRegex.test(value)) {
+          emailError.textContent = "Enter a valid email address";
+          emailError.style.display = "block";
+          return false;
+        }
+
+        emailError.style.display = "none";
+        return true;
+      }
+
+      function validatePassword() {
+        const value = passwordInput.value;
+
+        if (value.length === 0) {
+          passwordError.textContent = "Password is required";
+          passwordError.style.display = "block";
+          return false;
+        }
+
+        if (value.length < 6) {
+          passwordError.textContent = "Minimum 6 characters required";
+          passwordError.style.display = "block";
+          return false;
+        }
+
+        passwordError.style.display = "none";
+        return true;
+      }
+
+      function validateConfirmPassword() {
+        const value = confirmPasswordInput.value;
+
+        if (value.length === 0) {
+          confirmPasswordError.textContent = "Please confirm your password";
+          confirmPasswordError.style.display = "block";
+          return false;
+        }
+
+        if (value !== passwordInput.value) {
+          confirmPasswordError.textContent = "Passwords do not match";
+          confirmPasswordError.style.display = "block";
+          return false;
+        }
+
+        confirmPasswordError.style.display = "none";
+        return true;
+      }
+
+      // Real-time listeners
+      usernameInput.addEventListener("input", validateUsername);
+      emailInput.addEventListener("input", validateEmail);
+      passwordInput.addEventListener("input", () => {
+        validatePassword();
+        validateConfirmPassword();
+      });
+      confirmPasswordInput.addEventListener("input", validateConfirmPassword);
+
+      // Final check before submit
+      document.querySelector("form").addEventListener("submit", (e) => {
+        const isValid =
+          validateUsername() &&
+          validateEmail() &&
+          validatePassword() &&
+          validateConfirmPassword();
+
+        if (!isValid) {
+          e.preventDefault();
+
+          Toastify({
+            text: "Please fix the errors before submitting",
+            duration: 3000,
+            gravity: "top",
+            position: "right",
+            backgroundColor: "#dc3545",
+          }).showToast();
+        }
+      });
+    </script>
+
+    <script>
+      <% if (typeof success !== 'undefined' && success) { %>
+        Toastify({
+          text: "<%= success %>",
+          duration: 3000,
+          gravity: "top",
+          position: "right",
+          backgroundColor: "#28a745"
+        }).showToast();
+
+        setTimeout(() => {
+          window.location.href = "/login";
+        }, 3000);
+      <% } %>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        Toastify({
+          text: "<%= error %>",
+          duration: 5000,
+          gravity: "top",
+          position: "right",
+          backgroundColor: "#dc3545"
+        }).showToast();
+      <% } %>
+    </script>
+  </body>
+</html>

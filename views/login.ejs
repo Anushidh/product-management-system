@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+  </head>
+  <body>
+    <div class="auth-container">
+      <div class="auth-card">
+        <h1>Login</h1>
+
+        <form action="/login" method="post">
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="form-control"
+              required
+              autofocus
+              placeholder="Enter your email"
+            />
+            <small class="error-text" id="emailError"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="form-control"
+              required
+              placeholder="Enter your password"
+            />
+            <small class="error-text" id="passwordError"></small>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">Login</button>
+        </form>
+
+        <div class="auth-links">
+          Don't have an account? <a href="/register">Register here</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+
+      <% if (typeof success !== 'undefined' && success) { %>
+        Toastify({
+          text: "<%= success %>",
+          duration: 3000,
+          gravity: "top",
+          position: "right",
+          backgroundColor: "#28a745"
+        }).showToast();
+      <% } %>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        Toastify({
+          text: "<%= error %>",
+          duration: 5000,
+          gravity: "top",
+          position: "right",
+          backgroundColor: "#dc3545"
+        }).showToast();
+      <% } %>
+    </script>
+
+    <script>
+      const emailInput = document.getElementById("email");
+      const passwordInput = document.getElementById("password");
+      const submitBtn = document.querySelector('button[type="submit"]');
+
+      const emailError = document.getElementById("emailError");
+      const passwordError = document.getElementById("passwordError");
+
+      function validateEmail() {
+        const email = emailInput.value.trim();
+        const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+        if (!email) {
+          emailError.textContent = "Email is required";
+          emailError.style.display = "block";
+          return false;
+        }
+
+        if (!isValid) {
+          emailError.textContent = "Enter a valid email address";
+          emailError.style.display = "block";
+          return false;
+        }
+
+        emailError.style.display = "none";
+        return true;
+      }
+
+      function validatePassword() {
+        const password = passwordInput.value.trim();
+
+        if (!password) {
+          passwordError.textContent = "Password is required";
+          passwordError.style.display = "block";
+          return false;
+        }
+
+        if (password.length < 6) {
+          passwordError.textContent = "Password must be at least 6 characters";
+          passwordError.style.display = "block";
+          return false;
+        }
+
+        passwordError.style.display = "none";
+        return true;
+      }
+
+      function toggleSubmit() {
+        submitBtn.disabled = !(validateEmail() && validatePassword());
+      }
+
+      emailInput.addEventListener("input", () => {
+        validateEmail();
+        toggleSubmit();
+      });
+
+      passwordInput.addEventListener("input", () => {
+        validatePassword();
+        toggleSubmit();
+      });
+
+      // Initial state
+      submitBtn.disabled = true;
+    </script>
+
+  </body>
+</html>

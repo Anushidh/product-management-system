@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar">
+      <div class="container">
+        <a href="/dashboard" class="navbar-brand">Product Management System</a>
+        <ul class="navbar-nav">
+          <li><a href="/dashboard">Dashboard</a></li>
+          <li><a href="/reports">Reports</a></li>
+          <li>
+            <span class="navbar-user">Welcome, <%= user.username %></span>
+          </li>
+          <li><a href="/logout">Logout</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+      <div class="card">
+        <div class="card-header">
+          <h2><%= action %> Product</h2>
+          <a href="/dashboard" id="backBtn" class="btn btn-secondary"
+            >Back to Dashboard</a
+          >
+        </div>
+
+        <form id="productForm">
+          <div class="form-group">
+            <label for="name">Product Name *</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              class="form-control"
+              required
+              value="<%= product ? product.name : '' %>"
+              placeholder="Enter product name"
+            />
+            <small class="error-text" id="nameError"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea
+              id="description"
+              name="description"
+              class="form-control"
+              placeholder="Enter product description"
+            >
+<%= product ? product.description.trim() : '' %></textarea
+            >
+            <small class="error-text" id="descriptionError"></small>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="category">Category</label>
+              <input
+                type="text"
+                id="category"
+                name="category"
+                class="form-control"
+                value="<%= product ? product.category : '' %>"
+                placeholder="Category"
+              />
+              <small class="error-text" id="categoryError"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="price">Price *</label>
+              <input
+                type="number"
+                id="price"
+                name="price"
+                class="form-control"
+                required
+                step="0.01"
+                min="0"
+                value="<%= product ? product.price : '' %>"
+                placeholder="0.00"
+              />
+              <small class="error-text" id="priceError"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="quantity">Quantity *</label>
+              <input
+                type="number"
+                id="quantity"
+                name="quantity"
+                class="form-control"
+                required
+                min="0"
+                value="<%= product ? product.quantity : '' %>"
+                placeholder="0"
+              />
+              <small class="error-text" id="quantityError"></small>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+              <%= action %> Product
+            </button>
+
+            <button type="button" id="cancelBtn" class="btn btn-secondary">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+      <div id="cancelModal" class="modal hidden">
+        <div class="modal-content">
+          <h3>Discard Changes</h3>
+          <p>Are you sure you want to cancel? Unsaved changes will be lost.</p>
+
+          <div class="modal-actions">
+            <button id="confirmCancel" class="btn btn-danger">
+              Yes, Discard
+            </button>
+            <button id="cancelCancel" class="btn btn-secondary">Stay</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const nameInput = document.getElementById("name");
+      const descriptionInput = document.getElementById("description");
+      const priceInput = document.getElementById("price");
+      const quantityInput = document.getElementById("quantity");
+      const categoryInput = document.getElementById("category");
+
+      const nameError = document.getElementById("nameError");
+      const descriptionError = document.getElementById("descriptionError");
+      const priceError = document.getElementById("priceError");
+      const quantityError = document.getElementById("quantityError");
+      const categoryError = document.getElementById("categoryError");
+
+      function validateName() {
+        const value = nameInput.value.trim();
+
+        if (value.length === 0) {
+          nameError.textContent = "Product name is required";
+          nameError.style.display = "block";
+          return false;
+        }
+
+        if (value.length < 3) {
+          nameError.textContent = "Minimum 3 characters required";
+          nameError.style.display = "block";
+          return false;
+        }
+
+        nameError.style.display = "none";
+        return true;
+      }
+
+      function validateDescription() {
+        const value = descriptionInput.value.trim();
+
+        if (value.length === 0) {
+          descriptionError.textContent = "Product description is required";
+          descriptionError.style.display = "block";
+          return false;
+        }
+
+        if (value.length < 3) {
+          descriptionError.textContent = "Minimum 3 characters required";
+          descriptionError.style.display = "block";
+          return false;
+        }
+
+        descriptionError.style.display = "none";
+        return true;
+      }
+
+      function validateCategory() {
+        const value = categoryInput.value.trim();
+
+        if (value.length === 0) {
+          categoryError.textContent = "Category is required";
+          categoryError.style.display = "block";
+          return false;
+        }
+
+        if (value.length < 3) {
+          categoryError.textContent = "Category must be at least 3 characters";
+          categoryError.style.display = "block";
+          return false;
+        }
+
+        categoryError.style.display = "none";
+        return true;
+      }
+
+      function validatePrice() {
+        const value = parseFloat(priceInput.value);
+
+        if (isNaN(value)) {
+          priceError.textContent = "Price is required";
+          priceError.style.display = "block";
+          return false;
+        }
+
+        if (value <= 0) {
+          priceError.textContent = "Price must be greater than 0";
+          priceError.style.display = "block";
+          return false;
+        }
+
+        priceError.style.display = "none";
+        return true;
+      }
+
+      function validateQuantity() {
+        const value = parseInt(quantityInput.value);
+
+        if (isNaN(value)) {
+          quantityError.textContent = "Quantity is required";
+          quantityError.style.display = "block";
+          return false;
+        }
+
+        if (value < 0) {
+          quantityError.textContent = "Quantity cannot be negative";
+          quantityError.style.display = "block";
+          return false;
+        }
+
+        quantityError.style.display = "none";
+        return true;
+      }
+
+      // Real-time listeners
+      nameInput.addEventListener("input", validateName);
+      descriptionInput.addEventListener("input", validateDescription);
+      priceInput.addEventListener("input", validatePrice);
+      quantityInput.addEventListener("input", validateQuantity);
+      categoryInput.addEventListener("input", validateCategory)
+    </script>
+
+    <script>
+              // Handle form submission using REST API
+              document.getElementById('productForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const isNameValid = validateName();
+                const isDescriptionValid = validateDescription();
+                const isCategoryValid = validateCategory();
+                const isPriceValid = validatePrice();
+                const isQuantityValid = validateQuantity();
+
+
+              if (!isNameValid || !isPriceValid || !isQuantityValid || !isDescriptionValid || !isCategoryValid) {
+                Toastify({
+                  text: "Please fix the errors before submitting",
+                  duration: 3000,
+                  gravity: "top",
+                  position: "right",
+                  backgroundColor: "#dc3545"
+                }).showToast();
+                return;
+              }
+
+                const formData = {
+                  name: document.getElementById('name').value,
+                  description: document.getElementById('description').value,
+                  category: document.getElementById('category').value,
+                  price: parseFloat(document.getElementById('price').value),
+                  quantity: parseInt(document.getElementById('quantity').value)
+                };
+
+                const isEdit = <%= product ? 'true' : 'false' %>;
+                const productId = <%= product ? product.id : 'null' %>;
+
+                try {
+                  const url = isEdit ? `/api/products/${productId}` : '/api/products';
+                  const method = isEdit ? 'PUT' : 'POST';
+
+                  const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                      'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                  });
+
+                  const data = await response.json();
+
+                  if (data.success) {
+                    isDirty = false;
+          Toastify({
+            text: data.message || 'Product saved successfully',
+            duration: 2000,
+            gravity: "top",
+            position: "right",
+            backgroundColor: "#28a745"
+          }).showToast();
+
+          setTimeout(() => {
+            window.location.href = "/dashboard";
+          }, 1200);
+        } else {
+          Toastify({
+            text: data.message || 'Something went wrong',
+            duration: 3000,
+            gravity: "top",
+            position: "right",
+            backgroundColor: "#dc3545"
+          }).showToast();
+        }
+      } catch (error) {
+        console.error('Error saving product:', error);
+
+        Toastify({
+          text: error.message || 'An error occurred while saving the product',
+          duration: 3000,
+          gravity: "top",
+          position: "right",
+          backgroundColor: "#dc3545"
+        }).showToast();
+      }
+              });
+    </script>
+    <script>
+      let isDirty = false;
+
+      const form = document.getElementById("productForm");
+
+      // Mark form dirty on any input change
+      form.addEventListener("input", () => {
+        isDirty = true;
+      });
+    </script>
+
+    <script>
+      const cancelBtn = document.getElementById("cancelBtn");
+      const cancelModal = document.getElementById("cancelModal");
+      const confirmCancel = document.getElementById("confirmCancel");
+      const cancelCancel = document.getElementById("cancelCancel");
+
+      cancelBtn.addEventListener("click", () => {
+        if (!isDirty) {
+          // No changes → just leave
+          window.location.href = "/dashboard";
+          return;
+        }
+
+        // Changes present → ask confirmation
+        cancelModal.classList.remove("hidden");
+      });
+
+      cancelCancel.addEventListener("click", () => {
+        cancelModal.classList.add("hidden");
+      });
+
+      confirmCancel.addEventListener("click", () => {
+        isDirty = false;
+        window.location.href = "/dashboard";
+      });
+    </script>
+    <script>
+      const backBtn = document.getElementById("backBtn");
+
+      backBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+
+        if (!isDirty) {
+          window.location.href = "/dashboard";
+          return;
+        }
+
+        // Form is dirty → show same confirmation modal
+        cancelModal.classList.remove("hidden");
+      });
+    </script>
+  </body>
+</html>

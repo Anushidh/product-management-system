@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="/dashboard" class="navbar-brand">Product Management System</a>
+      <ul class="navbar-nav">
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/reports" class="active">Reports</a></li>
+        <li><span class="navbar-user">Welcome, <%= user.username %></span></li>
+        <li><a href="/logout">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Summary Statistics -->
+    <h2 style="margin-bottom: 1.5rem;">Summary Statistics</h2>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Total Products</h3>
+        <div class="stat-value"><%= totalProducts %></div>
+      </div>
+
+      <div class="stat-card success">
+        <h3>Total Inventory Value</h3>
+        <div class="stat-value">$<%= parseFloat(totalValue).toFixed(2) %></div>
+      </div>
+
+      <div class="stat-card warning">
+        <h3>Low Stock Items</h3>
+        <div class="stat-value"><%= lowStockProducts.length %></div>
+      </div>
+
+      <div class="stat-card">
+        <h3>Categories</h3>
+        <div class="stat-value"><%= categoryStats.length %></div>
+      </div>
+    </div>
+
+    <!-- Category Breakdown -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Category Breakdown</h2>
+      </div>
+
+      <% if (categoryStats.length === 0) { %>
+        <div class="empty-state">
+          <h3>No Category Data Available</h3>
+        </div>
+      <% } else { %>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Product Count</th>
+                <th>Total Quantity</th>
+                <th>Total Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% categoryStats.forEach(stat => { %>
+                <tr>
+                  <td><%= stat.category %></td>
+                  <td><%= stat.count %></td>
+                  <td><%= stat.total_quantity %></td>
+                  <td>$<%= parseFloat(stat.total_value).toFixed(2) %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Low Stock Alert -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Low Stock Alert (≤10 units)</h2>
+      </div>
+
+      <% if (lowStockProducts.length === 0) { %>
+        <div class="empty-state">
+          <h3>All products are well-stocked!</h3>
+        </div>
+      <% } else { %>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% lowStockProducts.forEach(product => { %>
+                <tr>
+                  <td><%= product.name %></td>
+                  <td><%= product.category %></td>
+                  <td style="color: var(--danger-color); font-weight: bold;"><%= product.quantity %></td>
+                  <td>$<%= parseFloat(product.price).toFixed(2) %></td>
+                  <td>
+                    <a href="/products/edit/<%= product.id %>" class="btn btn-warning btn-sm">
+                      Restock
+                    </a>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</body>
+</html>
